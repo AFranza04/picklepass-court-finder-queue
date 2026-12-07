@@ -8,6 +8,7 @@ import com.picklepass.backend.service.CourtQueueService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,12 +35,14 @@ public class CourtQueueController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<Map<String, Object>> createCourt(Authentication auth,
                                                            @Valid @RequestBody CreateCourtRequest request) {
         return ResponseEntity.ok(courtQueueService.createCourt(auth.getName(), request));
     }
 
     @PutMapping("/{courtId}/toggle-status")
+    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<Map<String, Object>> toggleCourtStatus(Authentication auth,
                                                                  @PathVariable Long courtId) {
         return ResponseEntity.ok(courtQueueService.toggleCourtStatus(auth.getName(), courtId));
@@ -51,29 +54,34 @@ public class CourtQueueController {
     }
 
     @GetMapping("/my-queues")
+    @PreAuthorize("hasRole('PLAYER')")
     public ResponseEntity<List<MyQueueResponse>> getMyActiveQueues(Authentication auth) {
         return ResponseEntity.ok(courtQueueService.getMyActiveQueues(auth.getName()));
     }
 
     @PostMapping("/{courtId}/join")
+    @PreAuthorize("hasRole('PLAYER')")
     public ResponseEntity<Map<String, Object>> joinQueue(Authentication auth,
                                                          @PathVariable Long courtId) {
         return ResponseEntity.ok(courtQueueService.joinQueue(auth.getName(), courtId));
     }
 
     @DeleteMapping("/{courtId}/leave")
+    @PreAuthorize("hasRole('PLAYER')")
     public ResponseEntity<Map<String, Object>> leaveQueue(Authentication auth,
                                                           @PathVariable Long courtId) {
         return ResponseEntity.ok(courtQueueService.leaveQueue(auth.getName(), courtId));
     }
 
     @PostMapping("/{courtId}/call-next")
+    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<Map<String, Object>> callNextMatch(Authentication auth,
                                                              @PathVariable Long courtId) {
         return ResponseEntity.ok(courtQueueService.callNextMatch(auth.getName(), courtId));
     }
 
     @PostMapping("/{courtId}/complete-match")
+    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<Map<String, Object>> completeCurrentMatch(Authentication auth,
                                                                     @PathVariable Long courtId) {
         return ResponseEntity.ok(courtQueueService.completeCurrentMatch(auth.getName(), courtId));
