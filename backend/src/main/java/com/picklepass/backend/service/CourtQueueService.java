@@ -27,13 +27,16 @@ public class CourtQueueService {
     private final CourtRepository courtRepository;
     private final QueueEntryRepository queueEntryRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public CourtQueueService(CourtRepository courtRepository,
                              QueueEntryRepository queueEntryRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             NotificationService notificationService) {
         this.courtRepository = courtRepository;
         this.queueEntryRepository = queueEntryRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -189,6 +192,10 @@ public class CourtQueueService {
             throw new AccessDeniedException("Unauthorized to manage this court's queue.");
         }
 
+        if (!"OPEN".equals(court.getStatus())) {
+            throw new IllegalStateException("Cannot call a match while the court is CLOSED.");
+        }
+
         var onCourt = queueEntryRepository
                 .findByCourtIdAndStatusInOrderByJoinedAtAsc(courtId, List.of("ON_COURT"));
         if (!onCourt.isEmpty()) {
@@ -206,9 +213,16 @@ public class CourtQueueService {
             QueueEntry nextPlayer = waiting.get(i);
             nextPlayer.setStatus("ON_COURT");
             queueEntryRepository.save(nextPlayer);
+
+            User player = nextPlayer.getPlayer();
+            notificationService.sendTurnAlertSms(
+                    player.getPhoneNumber(),
+                    player.getFullName(),
+                    court.getName()
+            );
         }
 
-        return Map.of("message", "Called " + batchSize + " player(s) onto the court!");
+        return Map.of("message", "Called " + batchSize + " player(s) onto the court and sent turn alerts!");
     }
 
     @Transactional

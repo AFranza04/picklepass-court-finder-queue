@@ -28,7 +28,7 @@ export default function ProfileSettings() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await api.get('/users/me');
+        const res = await api.get('/profile');
         setProfile({
           email: res.data.email || storedUser.email || '',
           role: res.data.role || storedUser.role || 'PLAYER',
@@ -36,7 +36,7 @@ export default function ProfileSettings() {
           phoneNumber: res.data.phoneNumber || '',
         });
       } catch {
-        // Keep cached user fields if backend endpoint differs
+        // Keep cached user fields if request fails
       }
     };
     fetchProfile();
@@ -57,7 +57,7 @@ export default function ProfileSettings() {
     setMessage('');
     setError('');
     try {
-      const res = await api.put('/users/me', {
+      const res = await api.put('/profile', {
         fullName: profile.fullName.trim(),
         phoneNumber: profile.phoneNumber.trim(),
       });
@@ -92,9 +92,10 @@ export default function ProfileSettings() {
 
     setSavingPassword(true);
     try {
-      const res = await api.put('/users/change-password', {
+      const res = await api.put('/profile/change-password', {
         currentPassword: passwords.currentPassword,
         newPassword: passwords.newPassword,
+        confirmPassword: passwords.confirmPassword,
       });
       setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setMessage(res.data.message || 'Password updated successfully.');

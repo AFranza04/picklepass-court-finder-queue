@@ -1,0 +1,9 @@
+﻿# Environment secrets
+.env
+*.env
+!.env.example
+
+# Build & IDE artifacts
+backend/target/
+frontend/dist/
+frontend/node_modules/
