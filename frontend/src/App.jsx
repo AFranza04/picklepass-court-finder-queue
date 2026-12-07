@@ -6,6 +6,7 @@ import ResetPassword from './pages/ResetPassword';
 import PlayerDashboard from './pages/PlayerDashboard';
 import OrganizerDashboard from './pages/OrganizerDashboard';
 import ProfileSettings from './pages/ProfileSettings';
+import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/organizer/dashboard" element={
           <ProtectedRoute allowedRole="ORGANIZER"><OrganizerDashboard /></ProtectedRoute>
         } />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

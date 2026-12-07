@@ -5,11 +5,14 @@ import api from '../api/axios';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     setError('');
     try {
       const res = await api.post('/auth/login', { email, password });
@@ -23,42 +26,59 @@ export default function Login() {
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div style={styles.container}>
-      <h2>Login into Picklepass</h2>
-      {error && <p style={styles.error}>{error}</p>}
-      <form onSubmit={handleLogin} style={styles.form}>
-        <input
-          type="email"
-          placeholder="Email Address"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-        />
-        <button type="submit" style={styles.button}>Login</button>
-        <p><Link to="/forgot-password">Forgot your password?</Link></p>
-      </form>
-      <p>No account yet? <Link to="/register">Create an account</Link></p>
+    <div className="pp-auth-shell">
+      <div className="pp-auth-card">
+        <span className="pp-brand-mark">PicklePass</span>
+        <h1 className="pp-auth-title">Welcome back</h1>
+        <p className="pp-auth-subtitle">Sign in to find open courts or manage your live queue.</p>
+
+        {error && <div className="pp-alert pp-alert-error">{error}</div>}
+
+        <form onSubmit={handleLogin} className="pp-form">
+          <div className="pp-field">
+            <label className="pp-label">Email Address</label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="pp-input"
+            />
+          </div>
+
+          <div className="pp-field">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className="pp-label">Password</label>
+              <Link to="/forgot-password" className="pp-link" style={{ fontSize: '0.82rem' }}>
+                Forgot password?
+              </Link>
+            </div>
+            <input
+              type="password"
+              placeholder="••••••••"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="pp-input"
+            />
+          </div>
+
+          <button type="submit" disabled={submitting} className="pp-btn pp-btn-primary pp-btn-full" style={{ marginTop: '6px' }}>
+            {submitting ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+
+        <p className="pp-footer-note">
+          New to PicklePass? <Link to="/register" className="pp-link">Create an account</Link>
+        </p>
+      </div>
     </div>
   );
 }
-
-const styles = {
-  container: { maxWidth: '400px', margin: '60px auto', padding: '24px', border: '1px solid #ddd', borderRadius: '8px', fontFamily: 'sans-serif' },
-  form: { display: 'flex', flexDirection: 'column', gap: '12px' },
-  input: { padding: '10px', fontSize: '14px', borderRadius: '4px', border: '1px solid #ccc' },
-  button: { padding: '10px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' },
-  error: { color: '#dc2626', backgroundColor: '#fee2e2', padding: '8px', borderRadius: '4px', fontSize: '13px' }
-};
